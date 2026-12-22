@@ -110,6 +110,11 @@ class Library:
             id INTEGER PRIMARY KEY AUTOINCREMENT, path TEXT, digest TEXT UNIQUE,
             text TEXT, category TEXT, status TEXT, detail TEXT)""")
 
+    def clear(self):
+        with self.db:
+            self.db.execute("PRAGMA secure_delete=ON")
+            self.db.execute("DELETE FROM docs")
+
     def rows(self):
         return self.db.execute("SELECT * FROM docs ORDER BY id DESC").fetchall()
 

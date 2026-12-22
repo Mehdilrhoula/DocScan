@@ -1,0 +1,29 @@
+# DocScan
+
+Bibliothèque de textes locale pour suivre les imports pièce par pièce. Le signal de départ est [Paperless #14562](https://github.com/paperless-ngx/paperless-ngx/issues/14562), un incident de traitement de pièces jointes où des erreurs restaient invisibles. DocScan travaille sur une sélection explicite de fichiers locaux.
+
+![Exemples fictifs](demo.png)
+
+## Lancement
+
+Python 3.12 et Qt pour Python (PySide6 Essentials, édition libre LGPLv3). Remplacer .venv/bin/python par .venv/Scripts/python.exe sous Windows. Installer Tesseract 5 pour les images, Poppler pour les PDF (pdfinfo, pdftotext et pdftoppm) dans le PATH. Sous Debian les paquets sont tesseract-ocr et poppler-utils. Les TXT UTF-8 fonctionnent sans ces outils.
+
+```sh
+python -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app.py --demo
+```
+
+Le mode démo charge cinq résultats fictifs en mémoire. Sans --demo, DocScan conserve les chemins, empreintes, textes et corrections dans DocScan.sqlite dans le dossier personnel, sans chiffrement. Utiliser uniquement des fichiers de confiance, des outils à jour et un compte personnel protégé. Aucun transfert réseau après installation. Vider l’index supprime les enregistrements locaux, sans agir sur les copies, sauvegardes ni originaux.
+
+## Parcours
+
+Importer plusieurs fichiers, dont deux copies identiques. Filtrer par état ou rechercher un mot sans tenir compte des accents. Après un échec, corriger la source au même emplacement puis relancer sa lecture. Les doublons reposent sur le contenu binaire exact. Une nouvelle numérisation peut produire une empreinte différente. Corriger le texte et la catégorie puis valider avant de changer de sélection. Exporter le texte en UTF-8.
+
+L’OCR utilise le réseau de neurones français de [Tesseract tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast), fichier fra.traineddata non modifié, objet Git d9e2b2160be0d1ca3b8f1bf2730fae476ef3b4a6 sous licence Apache 2.0 incluse dans models/LICENSE. Le classement propose le voisin de vocabulaire le plus proche parmi cinq exemples et les 100 derniers documents validés. Une ambiguïté donne Autre. Relire le résultat, notamment les dates et montants.
+
+Limites : 10 Mo, 150 000 caractères, 12 pages par PDF. OCR sur les pages contenant moins de 30 caractères extraits. Les pages mixtes ou les tableaux complexes peuvent être incomplets. Une page sans texte peut bloquer le document. La capture montre des données simulées.
+
+## Contrôles
+
+Exécuter `.venv/bin/python -m unittest -v`. Huit tests réussis sous Linux avec Qt hors écran, dont OCR réel sur image et PDF scanné synthétiques, reprise, apprentissage et persistance. Windows et macOS non testés.

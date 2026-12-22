@@ -39,3 +39,12 @@ class Tests(unittest.TestCase):
         key = self.lib.store(Result("ok", "1", "Texte"))
         with self.assertRaises(ValueError):
             self.lib.store(Result("bad", error="Erreur"), key)
+
+    def test_clear_preserves_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/"original.txt"
+            path.write_text("Contrat de travail", encoding="utf8")
+            self.lib.store(extract(path))
+            self.lib.clear()
+            self.assertEqual(self.lib.rows(), [])
+            self.assertTrue(path.exists())

@@ -1,0 +1,17 @@
+QWidget { font: 14px "DejaVu Sans"; color: #23375b; }
+Window { background: #f0f5fc; }
+#brand { font-size: 30px; font-weight: bold; color: #1748ab; }
+#tag { color: #486084; padding: 0 16px; }
+#title { font-size: 21px; font-weight: bold; }
+#summary { background: #183966; color: white; font-size: 16px; font-weight: bold; padding: 19px; border-radius: 12px; }
+#detail { color: #33528c; padding: 6px 0; }
+QListWidget, QPlainTextEdit, QComboBox, QPushButton, QLineEdit {
+    background: white; padding: 11px; border: 1px solid #d5deed; border-radius: 10px;
+}
+QListWidget::item { padding: 12px; border-bottom: 1px solid #eef2fa; }
+QListWidget::item:selected { background: #ddeaff; color: #1748ab; }
+QPlainTextEdit { font: 15px "DejaVu Sans Mono"; padding: 20px; }
+QPushButton { font-weight: bold; }
+QPushButton#primary { background: #1957c8; color: white; }
+QPushButton:hover, QLineEdit:focus { border-color: #315dc5; }
+QPushButton:disabled, QPushButton#primary:disabled { background: #e4ebf6; color: #7284a4; }

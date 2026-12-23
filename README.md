@@ -27,3 +27,11 @@ Limites : 10 Mo, 150 000 caractères, 12 pages par PDF. OCR sur les pages conten
 ## Contrôles
 
 Exécuter `.venv/bin/python -m unittest -v`. Huit tests réussis sous Linux avec Qt hors écran, dont OCR réel sur image et PDF scanné synthétiques, reprise, apprentissage et persistance. Windows et macOS non testés.
+
+## Partager un extrait
+
+Choisir « Masquer les données sensibles ». Le traitement local cherche des formats courants de courriels, numéros français et IBAN français. Sélectionner un nom ou une référence puis cliquer sur « Masquer la sélection ». Vérifier le texte complet avant de cocher la case. Toute modification exige une nouvelle relecture. Les exports TXT refusent d’écraser un fichier existant.
+
+La détection par motifs peut manquer des données ou masquer des chiffres utiles. Aucun contrôle de validité bancaire. Le fichier source, les images et le texte de la bibliothèque restent intacts et peuvent toujours contenir les données sensibles. Seule la nouvelle copie texte bénéficie du masquage.
+
+![Copie fictive en cours de vérification](copie.png)

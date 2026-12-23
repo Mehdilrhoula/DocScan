@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QPushButton,
     QVBoxLayout, QWidget,
 )
+from privacy import Preview, write_copy
 from documents import Library, Result, SAMPLES, extract, normalized
 
 
@@ -99,8 +100,9 @@ class Window(QWidget):
         self.retry = button("Relancer cette lecture", self.repeat)
         self.confirm = button("Valider le texte et la catégorie", self.approve, "primary")
         self.export = button("Exporter le texte", self.save)
+        self.private = button("Masquer les données sensibles", self.prepare_copy)
         for widget in [self.heading, self.detail, self.category, self.text,
-                       self.retry, self.confirm, self.export]:
+                       self.retry, self.confirm, self.export, self.private]:
             right.addWidget(widget)
         self.notice = label("PDF, JPG, PNG ou TXT   ·   Analyse sur cet ordinateur   ·   Originaux inchangés")
         root.addWidget(self.notice)
@@ -136,7 +138,7 @@ class Window(QWidget):
         self.detail.setText(doc["detail"] or "Classement validé" if doc else "Importez ou modifiez vos filtres.")
         self.text.setPlainText(doc["text"] if doc else "")
         self.category.setCurrentText(doc["category"] if doc and doc["category"] else "Autre")
-        for control in [self.text, self.category, self.confirm, self.export]:
+        for control in [self.text, self.category, self.confirm, self.export, self.private]:
             control.setEnabled(bool(doc and doc["digest"]))
         self.retry.setVisible(bool(doc and doc["status"] == "Échec"))
 
@@ -198,12 +200,17 @@ class Window(QWidget):
         except (ValueError, sqlite3.Error) as error:
             QMessageBox.warning(self, "Validation", str(error))
 
+    def prepare_copy(self):
+        Preview(self.text.toPlainText(), self).exec()
+
     def save(self):
-        path, _ = QFileDialog.getSaveFileName(self, "Exporter", "extrait.txt", "Texte (*.txt)")
+        path, _ = QFileDialog.getSaveFileName(self, "Exporter", "extrait.txt", "Texte (*.txt)", options=QFileDialog.DontConfirmOverwrite)
         if path:
             try:
-                Path(path).write_text(self.text.toPlainText(), encoding="utf8")
-            except OSError as error:
+                write_copy(path, self.text.toPlainText())
+            except FileExistsError:
+                QMessageBox.warning(self, "Fichier existant", "Choisissez un nouveau nom.")
+            except (OSError, ValueError) as error:
                 QMessageBox.warning(self, "Export", str(error))
 
 

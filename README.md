@@ -35,3 +35,13 @@ Choisir « Masquer les données sensibles ». Le traitement local cherche des fo
 La détection par motifs peut manquer des données ou masquer des chiffres utiles. Aucun contrôle de validité bancaire. Le fichier source, les images et le texte de la bibliothèque restent intacts et peuvent toujours contenir les données sensibles. Seule la nouvelle copie texte bénéficie du masquage.
 
 ![Copie fictive en cours de vérification](copie.png)
+
+## Repérer une échéance
+
+Ouvrir une pièce puis « Échéances ». Le bouton compte les mentions explicites dans le texte en cours. Les dates numériques françaises suivant échéance, date limite, expiration, à payer avant, à renouveler avant ou valable jusqu’au sont proposées avec leur numéro de ligne. Saisir une date manuellement reste possible. Une date dépassée ne peut pas être exportée.
+
+Vérifier sur l’original, ajuster l’anticipation puis confirmer. Le fichier ICS ajoute après import un événement sur la journée choisie, au plus tôt aujourd’hui. Le calendrier gère les notifications. Le fichier ne contient aucun extrait du texte ni nom de fichier. La mention PRIVATE ne chiffre pas les dates. Un nouvel export crée un événement distinct.
+
+Le brouillon facultatif peut être reformulé par un serveur Ollama local sur 127.0.0.1:11434 avec qwen2.5:1.5b. La consigne fixe dépend seulement de l’état de l’échéance. Le document reste dans DocScan. Aucun envoi automatique de message. Le connecteur a été testé avec un serveur simulé.
+
+![Rappel de démonstration](rappel.png)

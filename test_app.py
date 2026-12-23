@@ -73,3 +73,38 @@ class Workflow(unittest.TestCase):
         del writer
         result = extract(path)
         self.assertIn("120", result.text, result.error)
+
+    def test_deadline_detection(self):
+        from datetime import date
+        from deadlines import detect
+        text = ("Émis le 01/01/2028\nÉchéance le 29/02/2028\nExpiration 31/02/2028\n"
+                "Valable jusqu’au 1-2-2028\nDate limite : 21.12.2028")
+        self.assertEqual(detect(text), [(date(2028, 2, 1), 4), (date(2028, 2, 29), 2),
+                                       (date(2028, 12, 21), 5)])
+
+    def test_private_export(self):
+        from datetime import date, timedelta
+        from unittest.mock import patch
+        from deadlines import Reminder, QFileDialog
+        due = date.today() + timedelta(days=3)
+        dialog = Reminder(f"Secret 400 €\nÉchéance le {due:%d/%m/%Y}")
+        self.assertFalse(dialog.save.isEnabled())
+        dialog.checked.setChecked(True)
+        dialog.lead.setValue(5)
+        self.assertFalse(dialog.checked.isChecked())
+        dialog.checked.setChecked(True)
+        target = self.folder / "alerte.ics"
+        with patch.object(QFileDialog, "getSaveFileName", return_value=(str(target), "")):
+            dialog.save.click()
+        payload = target.read_bytes()
+        self.assertIn(f"DTSTART;VALUE=DATE:{date.today():%Y%m%d}".encode(), payload)
+        self.assertNotIn(b"Secret", payload)
+        self.assertIn(b"CLASS:PRIVATE\r\n", payload)
+        dialog.close()
+
+    def test_expired(self):
+        from deadlines import Reminder
+        dialog = Reminder("Date limite 01/01/2000")
+        self.assertFalse(dialog.checked.isEnabled())
+        self.assertIn("dépassée", dialog.summary.text())
+        dialog.close()

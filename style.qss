@@ -15,3 +15,8 @@ QPushButton { font-weight: bold; }
 QPushButton#primary { background: #1957c8; color: white; }
 QPushButton:hover, QLineEdit:focus { border-color: #315dc5; }
 QPushButton:disabled, QPushButton#primary:disabled { background: #e4ebf6; color: #7284a4; }
+Reminder { background: #f0f5fc; }
+Reminder QSpinBox, Reminder QDateEdit { background: white; border-radius: 8px; padding: 9px; border: 1px solid #d5deed; }
+#action:enabled { color: #0c5846; background: #d3f8e9; border-color: #9de5cf; }
+#detail { background: #e2ecfe; border-radius: 8px; padding: 10px 14px; }
+QListWidget::item:hover { background: #ebf4ff; }

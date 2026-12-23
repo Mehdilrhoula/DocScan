@@ -1,5 +1,7 @@
 """DocScan, bibliothèque locale de textes extraits."""
 from pathlib import Path
+from datetime import date, timedelta
+from deadlines import Reminder, detect
 import sqlite3
 import sys
 from PySide6.QtCore import QThread, Signal, Qt
@@ -49,7 +51,7 @@ def sample():
     lib.store(Result("abonnement.png", "c", "OPALE · SERVICES\n\nFacture n° F-032 · Exemple fictif\n"
                      "Période du 1 au 30 novembre 2026\n\nInternet fibre     29,90 €\n"
                      "Location box       5,00 €\n\nTotal TTC        34,90 €\n"
-                     "Échéance le 12/12/2026"))
+                     f"Échéance le {date.today()+timedelta(days=15):%d/%m/%Y}"))
     return lib
 
 
@@ -100,10 +102,16 @@ class Window(QWidget):
         self.retry = button("Relancer cette lecture", self.repeat)
         self.confirm = button("Valider le texte et la catégorie", self.approve, "primary")
         self.export = button("Exporter le texte", self.save)
+        self.reminder = button("Échéances", self.prepare_reminder, "action")
         self.private = button("Masquer les données sensibles", self.prepare_copy)
         for widget in [self.heading, self.detail, self.category, self.text,
-                       self.retry, self.confirm, self.export, self.private]:
+                       self.retry, self.confirm]:
             right.addWidget(widget)
+        actions = QHBoxLayout()
+        for widget in (self.export, self.private, self.reminder):
+            actions.addWidget(widget)
+        right.addLayout(actions)
+        self.text.textChanged.connect(self.count_dates)
         self.notice = label("PDF, JPG, PNG ou TXT   ·   Analyse sur cet ordinateur   ·   Originaux inchangés")
         root.addWidget(self.notice)
         self.search.textChanged.connect(self.refresh)
@@ -138,7 +146,7 @@ class Window(QWidget):
         self.detail.setText(doc["detail"] or "Classement validé" if doc else "Importez ou modifiez vos filtres.")
         self.text.setPlainText(doc["text"] if doc else "")
         self.category.setCurrentText(doc["category"] if doc and doc["category"] else "Autre")
-        for control in [self.text, self.category, self.confirm, self.export, self.private]:
+        for control in [self.text, self.category, self.confirm, self.export, self.private, self.reminder]:
             control.setEnabled(bool(doc and doc["digest"]))
         self.retry.setVisible(bool(doc and doc["status"] == "Échec"))
 
@@ -199,6 +207,13 @@ class Window(QWidget):
             self.refresh()
         except (ValueError, sqlite3.Error) as error:
             QMessageBox.warning(self, "Validation", str(error))
+
+    def count_dates(self):
+        count = len(detect(self.text.toPlainText()))
+        self.reminder.setText(f"Échéances ({count})" if count else "Rappel manuel")
+
+    def prepare_reminder(self):
+        Reminder(self.text.toPlainText(), self).exec()
 
     def prepare_copy(self):
         Preview(self.text.toPlainText(), self).exec()

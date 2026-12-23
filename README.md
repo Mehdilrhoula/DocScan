@@ -1,4 +1,20 @@
-# DocScan
+# DocScan — Passer du scan à l’échéance
+
+Une facture numérisée devient un rappel d’agenda sans y recopier le nom du client ni le contenu de la pièce.
+
+**Python 3.12 · PySide6 · 14 tests sous Linux** · [Démonstration vidéo](docs/demo.mp4)
+
+![Passer du scan à l’échéance](rappel.png)
+
+## Architecture et arbitrages
+
+Le traitement de lot s’exécute dans un fil Qt dédié. Tesseract lit les scans en français. Le classement réutilise des exemples corrigés et les dates détectées renvoient à leur ligne source.
+
+[`app.py`](app.py) · [`deadlines.py`](deadlines.py) · [`documents.py`](documents.py) · [`local_writer.py`](local_writer.py) · [`privacy.py`](privacy.py)
+
+Le stockage local reste en clair. Les erreurs de reconnaissance et de masquage exigent une relecture. Le calendrier gère les notifications.
+
+## Guide pratique
 
 Bibliothèque de textes locale pour suivre les imports pièce par pièce. Le signal de départ est [Paperless #14562](https://github.com/paperless-ngx/paperless-ngx/issues/14562), un incident de traitement de pièces jointes où des erreurs restaient invisibles. DocScan travaille sur une sélection explicite de fichiers locaux.
 
